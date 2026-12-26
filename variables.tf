@@ -30,3 +30,17 @@ variable "availability_zone_count" {
 
 }
 
+variable "admin_cidr" {
+  type        = string
+  description = "Provide your public IPv4 address with a /32 prefix for SSH access."
+  validation {
+    condition     = can(cidrnetmask(var.admin_cidr)) && endswith(var.admin_cidr, "/32")
+    error_message = "Provide a valid IPv4 address in /32 CIDR format, e.g. 203.0.113.10/32."
+  }
+}
+
+variable "instance_type" {
+  type        = string
+  default     = "t3.micro"
+  description = "Provide ec2 instance type"
+}
