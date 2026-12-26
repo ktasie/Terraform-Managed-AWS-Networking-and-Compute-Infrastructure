@@ -1,10 +1,10 @@
-# AWS Network Foundation with Terraform
+# Terraform-Managed AWS Networking and Compute Infrastructure
 
-Provision a small, cost-conscious AWS network foundation and a secured Ubuntu EC2 instance using Terraform. The configuration discovers AWS account and Availability Zone information, selects a current Ubuntu 24.04 AMI from Canonical, and builds VPC networking across two Availability Zones.
+Automated provisioning of a multi-AZ AWS network environment, including VPC networking, public and private subnets, routing, security controls and Ubuntu EC2 compute.
 
 This repository demonstrates practical Infrastructure as Code (IaC): configurable inputs, data sources, local values, CIDR calculations, resource iteration, network routing, security-group rules, outputs, and deployment verification.
 
-> **Project scope:** The network spans two Availability Zones, but this initial version deploys one EC2 instance in the first selected public subnet. It is a learning and portfolio foundation, not a highly available production application platform.
+> **Architecture scope:** The infrastructure provisions a multi-AZ VPC network with public and private subnets across two Availability Zones. The current implementation deploys a single Ubuntu EC2 instance in the first selected public subnet. Private subnets are provisioned with isolated routing, while remote state management, workload-level high availability and automated CI/CD are reserved for subsequent development.
 
 ## Architecture
 
@@ -44,15 +44,15 @@ flowchart TB
 
 ### Network design
 
-| Component | Configuration | Purpose |
-|---|---|---|
-| VPC | `10.0.0.0/16` | Isolated AWS network |
-| Availability Zones | 2, discovered in the configured region | Spread subnet resources across AZs |
-| Public subnets | `10.0.0.0/24`, `10.0.1.0/24` | Subnets with a route to the Internet Gateway |
-| Private subnets | `10.0.2.0/24`, `10.0.3.0/24` | Subnets without a general internet route |
-| Internet Gateway | 1 | VPC internet connectivity for public routing |
-| Route tables | 1 public, 1 private | Separate public and private subnet routing |
-| EC2 | 1 Ubuntu 24.04 instance | Compute deployed in the first selected public subnet |
+| Component          | Configuration                          | Purpose                                              |
+| ------------------ | -------------------------------------- | ---------------------------------------------------- |
+| VPC                | `10.0.0.0/16`                          | Isolated AWS network                                 |
+| Availability Zones | 2, discovered in the configured region | Spread subnet resources across AZs                   |
+| Public subnets     | `10.0.0.0/24`, `10.0.1.0/24`           | Subnets with a route to the Internet Gateway         |
+| Private subnets    | `10.0.2.0/24`, `10.0.3.0/24`           | Subnets without a general internet route             |
+| Internet Gateway   | 1                                      | VPC internet connectivity for public routing         |
+| Route tables       | 1 public, 1 private                    | Separate public and private subnet routing           |
+| EC2                | 1 Ubuntu 24.04 instance                | Compute deployed in the first selected public subnet |
 
 The private route table has no NAT Gateway or default internet route. Private subnets retain their VPC-local route, but workloads in them do not have general outbound internet connectivity in this design.
 
@@ -71,11 +71,11 @@ The current configuration provisions **17 managed AWS resources**:
 
 It also reads three existing AWS data sources; data sources are lookups and do not create resources:
 
-| Data source | Use |
-|---|---|
-| `aws_caller_identity` | Reads the identity/account Terraform is using |
-| `aws_availability_zones` | Discovers available AZs in the selected region |
-| `aws_ami` | Finds the most recent matching Ubuntu 24.04 AMI owned by Canonical (`099720109477`) |
+| Data source              | Use                                                                                 |
+| ------------------------ | ----------------------------------------------------------------------------------- |
+| `aws_caller_identity`    | Reads the identity/account Terraform is using                                       |
+| `aws_availability_zones` | Discovers available AZs in the selected region                                      |
+| `aws_ami`                | Finds the most recent matching Ubuntu 24.04 AMI owned by Canonical (`099720109477`) |
 
 The AMI lookup filters for the Ubuntu Noble 24.04 AMD64 server image, HVM virtualisation, and EBS root storage.
 
@@ -127,13 +127,13 @@ The AWS CLI is optional. It is useful for independent inspection and troubleshoo
 
 The main inputs are:
 
-| Variable | Default | Description |
-|---|---|---|
-| `aws_region` | `eu-west-2` | AWS region for the deployment |
-| `vpc_cidr` | `10.0.0.0/16` | VPC IPv4 CIDR block |
-| `availability_zone_count` | `2` | Number of AZs to select |
-| `admin_cidr` | Required | Administrator public IPv4 address in `/32` CIDR format for SSH |
-| `instance_type` | `t3.micro` | EC2 instance type |
+| Variable                  | Default       | Description                                                    |
+| ------------------------- | ------------- | -------------------------------------------------------------- |
+| `aws_region`              | `eu-west-2`   | AWS region for the deployment                                  |
+| `vpc_cidr`                | `10.0.0.0/16` | VPC IPv4 CIDR block                                            |
+| `availability_zone_count` | `2`           | Number of AZs to select                                        |
+| `admin_cidr`              | Required      | Administrator public IPv4 address in `/32` CIDR format for SSH |
+| `instance_type`           | `t3.micro`    | EC2 instance type                                              |
 
 Create a local `terraform.tfvars` file (do not commit it) or provide values using Terraform CLI options. For example:
 
