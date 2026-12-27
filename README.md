@@ -141,11 +141,11 @@ Create a local `terraform.tfvars` file (do not commit it) or provide values usin
 aws_region              = "eu-west-2"
 vpc_cidr                = "10.0.0.0/16"
 availability_zone_count = 2
-admin_cidr              = "203.0.113.10/32"
+admin_cidr              = "20.10.13.110/32"
 instance_type           = "t3.micro"
 ```
 
-`203.0.113.10/32` is a documentation-only example address from a reserved range. Replace it with your own current public IPv4 address followed by `/32` before deployment. Do not publish your real administrator IP unnecessarily.
+`20.10.13.110/32` is a documentation-only example address from a reserved range. Replace it with your own current public IPv4 address followed by `/32` before deployment. Do not publish your real administrator IP unnecessarily.
 
 ### SSH key configuration
 
@@ -156,8 +156,8 @@ The `aws_key_pair` resource reads a public key from a local file using Terraform
 Clone the repository and enter its directory:
 
 ```bash
-git clone <repository-url>
-cd terraform-aws-network-foundation
+git clone https://github.com/ktasie/Terraform-Managed-AWS-Networking-and-Compute-Infrastructure
+cd Terraform-Managed-AWS-Networking-and-Compute-Infrastructure
 ```
 
 Configure AWS authentication and create your local `terraform.tfvars` file as described above. Then run:
